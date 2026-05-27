@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="theme-color" content="#6B2B3A">
+<title>BWS · Avaliação Clínica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --primary: #6B2B3A;
+  --primary-dark: #4A1B27;
+  --primary-light: #8E3F4F;
+  --accent: #C9A77C;
+  --accent-soft: #E8D9C3;
+  --bg: #FAF8F5;
+  --surface: #FFFFFF;
+  --surface-2: #F4F0EB;
+  --border: #E5DDD2;
+  --text: #1A1614;
+  --text-muted: #6B6157;
+  --text-faint: #A39990;
+
+  /* Escala 5 notas (mais 0 = falta) */
+  --n0: #9E9E9E;   /* Falta */
+  --n1: #B23A48;   /* Insuficiente */
+  --n2: #D97742;   /* Regular */
+  --n3: #E5B636;   /* Bom */
+  --n4: #4A8B4A;   /* Muito Bom */
+  --n5: #2D5F8B;   /* Excelente */
+
+  --n1-bg: #F8E8EB;
+  --n2-bg: #FBEDE3;
+  --n3-bg: #FCF5DE;
+  --n4-bg: #E5F0E5;
+  --n5-bg: #E0EAF3;
+
+  --shadow-sm: 0 1px 2px rgba(26, 22, 20, 0.04), 0 1px 3px rgba(26, 22, 20, 0.06);
+  --shadow-md: 0 2px 6px rgba(26, 22, 20, 0.06), 0 4px 16px rgba(26, 22, 20, 0.08);
+  --shadow-lg: 0 4px 12px rgba(26, 22, 20, 0.08), 0 12px 32px rgba(26, 22, 20, 0.10);
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'IBM Plex Sans', -apple-system, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4 { font-family: 'Fraunces', Georgia, serif; font-weight: 600; line-height: 1.15; letter-spacing: -0.01em; }
+.mono { font-family: 'IBM Plex Mono', monospace; }
+
+button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; font-size: inherit; }
+input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* ============ APP CONTAINER ============ */
+.app {
+  max-width: 440px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  box-shadow: 0 0 60px rgba(0,0,0,0.04);
+}
+
+/* ============ HEADER ============ */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 14px 20px 0;
+}
+
+.brand-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.brand-mark {
+  font-family: 'Fraunces', serif;
+  font-weight: 700;
+  font-size: 22px;
+  color: var(--primary);
+  letter-spacing: -0.02em;
+}
+
+.brand-tag {
+  font-size: 10px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-faint);
+}
+
+.profile-toggle {
+  display: flex;
+  background: var(--surface-2);
+  border-radius: 999px;
+  padding: 3px;
+  border: 1px solid var(--border);
+}
+
+.profile-toggle button {
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.18s ease;
+}
+
+.profile-toggle button.active {
+  background: var(--primary);
+  color: white;
+  box-shadow: var(--shadow-sm);
+}
+
+/* Tab strip dentro do modo preceptor */
+.step-indicator {
+  display: flex;
+  gap: 4px;
+  padding-bottom: 12px;
+}
+
+.step-pip {
+  flex: 1;
+  height: 3px;
+  background: var(--border);
+  border-radius: 2px;
+  transition: background 0.3s ease;
+}
+
+.step-pip.active { background: var(--primary); }
+.step-pip.done { background: var(--accent); }
+
+/* ============ MAIN ============ */
+.main {
+  padding: 20px;
+  padding-bottom: 120px;
+}
+
+/* ============ CARD ============ */
+.card {
+  background: var(--surface);
+  border-radius: 16px;
+  border: 1px solid var(--border);
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title {
+  font-family: 'Fraunces', serif;
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.card-sub {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-bottom: 14px;
+}
+
+/* ============ FORM ============ */
+.field { margin-bottom: 16px; }
+
+.label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.select-wrap {
+  position: relative;
+}
+.select-wrap::after {
+  content: '▾';
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  pointer-events: none;
+}
+
+select, .input {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  appearance: none;
+  outline: none;
+  transition: border-color 0.15s ease;
+}
+
+select:focus, .input:focus { border-color: var(--primary); }
+select:disabled { background: var(--surface-2); color: var(--text-faint); cursor: not-allowed; }
+
+textarea.input {
+  resize: vertical;
+  min-height: 70px;
+  font-family: inherit;
+}
+
+/* ============ BUTTONS ============ */
+.btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 15px 20px;
+  border-radius: 12px;
+  font-weight: 600;
+  font-size: 15px;
+  transition: all 0.15s ease;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:disabled { background: var(--text-faint); cursor: not-allowed; }
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { background: var(--surface-2); }
+
+.btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+.btn-row .btn { flex: 1; }
+
+/* ============ FOOTER NAV STICKY ============ */
+.footer-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 440px;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 14px 20px calc(14px + env(safe-area-inset-bottom));
+  z-index: 40;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.04);
+}
+
+/* ============ STUDENT CARD ============ */
+.student-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-light));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: 600;
+  font-size: 16px;
+  font-family: 'Fraunces', serif;
+  flex-shrink: 0;
+}
+
+.student-name {
+  font-family: 'Fraunces', serif;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.student-meta {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.position-pill {
+  font-size: 10px;
+  color: var(--text-muted);
+  font-weight: 600;
+  background: var(--surface-2);
+  padding: 4px 8px;
+  border-radius: 6px;
+  margin-left: auto;
+}
+
+/* ============ ABSENCE TOGGLE ============ */
+.absence-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.absence-toggle.active {
+  background: var(--n1-bg);
+  border-color: var(--n1);
+}
+
+.absence-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  font-size: 14px;
+}
+
+.toggle-switch {
+  width: 38px;
+  height: 22px;
+  background: var(--text-faint);
+  border-radius: 999px;
+  position: relative;
+  transition: background 0.2s ease;
+}
+
+.toggle-switch::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.absence-toggle.active .toggle-switch { background: var(--n1); }
+.absence-toggle.active .toggle-switch::after { transform: translateX(16px); }
+
+/* ============ COMPETÊNCIA ============ */
+.competencias { margin-bottom: 8px; }
+
+.comp-block {
+  margin-bottom: 14px;
+  opacity: 1;
+  transition: opacity 0.2s ease;
+}
+.comp-block.disabled { opacity: 0.35; pointer-events: none; }
+
+.comp-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 7px;
+}
+
+.comp-name {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comp-name-icon {
+  font-size: 14px;
+  width: 18px;
+  text-align: center;
+}
+
+.comp-info {
+  font-size: 11px;
+  color: var(--text-faint);
+  cursor: help;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface-2);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.rating-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.rating-btn {
+  padding: 11px 4px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-align: center;
+  line-height: 1.2;
+  transition: all 0.12s ease;
+  position: relative;
+}
+
+.rating-btn:active { transform: scale(0.96); }
+
+.rating-btn .num {
+  display: block;
+  font-family: 'Fraunces', serif;
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.rating-btn.selected[data-n="1"] { background: var(--n1); color: white; border-color: var(--n1); }
+.rating-btn.selected[data-n="2"] { background: var(--n2); color: white; border-color: var(--n2); }
+.rating-btn.selected[data-n="3"] { background: var(--n3); color: var(--text); border-color: var(--n3); }
+.rating-btn.selected[data-n="4"] { background: var(--n4); color: white; border-color: var(--n4); }
+.rating-btn.selected[data-n="5"] { background: var(--n5); color: white; border-color: var(--n5); }
+
+/* ============ SUMMARY / REVIEW ============ */
+.summary-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 8px;
+}
+
+.summary-item .avatar {
+  width: 36px;
+  height: 36px;
+  font-size: 13px;
+}
+
+.summary-info { flex: 1; min-width: 0; }
+.summary-name { font-weight: 600; font-size: 14px; }
+.summary-meta { font-size: 11px; color: var(--text-muted); margin-top: 1px; }
+
+.summary-stars {
+  display: flex;
+  gap: 3px;
+}
+
+.summary-star {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.summary-star[data-n="1"] { background: var(--n1); }
+.summary-star[data-n="2"] { background: var(--n2); }
+.summary-star[data-n="3"] { background: var(--n3); }
+.summary-star[data-n="4"] { background: var(--n4); }
+.summary-star[data-n="5"] { background: var(--n5); }
+
+.summary-absent {
+  font-size: 11px;
+  color: var(--n1);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* ============ SUCCESS SCREEN ============ */
+.success {
+  text-align: center;
+  padding: 40px 20px;
+}
+
+.success-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--n4);
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 36px;
+  box-shadow: var(--shadow-md);
+}
+
+.success h2 {
+  font-size: 24px;
+  margin-bottom: 8px;
+}
+
+.success-text {
+  color: var(--text-muted);
+  font-size: 14px;
+  margin-bottom: 24px;
+}
+
+/* ============ STUDENT DASHBOARD ============ */
+.student-hero {
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: white;
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+
+.student-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px;
+  right: -40px;
+  width: 140px;
+  height: 140px;
+  background: radial-gradient(circle, rgba(201, 167, 124, 0.25), transparent 70%);
+}
+
+.hero-content { position: relative; z-index: 1; }
+
+.hero-eyebrow {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.hero-name {
+  font-family: 'Fraunces', serif;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.2;
+  margin-bottom: 4px;
+}
+
+.hero-meta {
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+.progress-track {
+  margin-top: 16px;
+  height: 4px;
+  background: rgba(255,255,255,0.15);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+}
+
+.progress-label {
+  font-size: 11px;
+  margin-top: 6px;
+  opacity: 0.85;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ============ STAT GRID ============ */
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.stat-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.stat-value {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.stat-trend {
+  font-size: 11px;
+  margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--n4);
+  font-weight: 600;
+}
+
+.stat-trend.down { color: var(--n2); }
+
+/* ============ RADAR ============ */
+.radar-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 4px 0 14px;
+}
+
+.radar-legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.legend-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+/* ============ TIMELINE CHART ============ */
+.timeline-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+}
+.timeline-tabs::-webkit-scrollbar { display: none; }
+
+.timeline-tab {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.timeline-tab.active {
+  background: var(--primary);
+  color: white;
+  border-color: var(--primary);
+}
+
+/* ============ COMPARISON BARS ============ */
+.compare-block { margin-bottom: 14px; }
+
+.compare-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.compare-label {
+  font-size: 12px;
+  font-weight: 500;
+  width: 90px;
+  flex-shrink: 0;
+}
+
+.compare-bars {
+  flex: 1;
+  position: relative;
+}
+
+.compare-bar-bg {
+  height: 26px;
+  background: var(--surface-2);
+  border-radius: 6px;
+  position: relative;
+  overflow: hidden;
+}
+
+.compare-bar-self {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: var(--primary);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+  color: white;
+  font-size: 11px;
+  font-weight: 600;
+  z-index: 2;
+}
+
+.compare-bar-avg {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  border-left: 2px dashed var(--accent);
+  z-index: 3;
+}
+
+.compare-bar-avg::after {
+  content: attr(data-label);
+  position: absolute;
+  top: -16px;
+  left: -20px;
+  font-size: 9px;
+  color: var(--accent);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.compare-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 11px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.compare-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+}
+
+.compare-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+
+.compare-legend-dash {
+  width: 10px;
+  height: 0;
+  border-top: 2px dashed var(--accent);
+}
+
+/* ============ FEEDBACK TIMELINE ============ */
+.feedback-item {
+  padding: 14px;
+  background: var(--surface-2);
+  border-radius: 12px;
+  margin-bottom: 8px;
+  border-left: 3px solid var(--accent);
+}
+
+.feedback-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+
+.feedback-author {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.feedback-date {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.feedback-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text);
+  font-style: italic;
+}
+
+/* ============ EMPTY STATE ============ */
+.empty {
+  text-align: center;
+  padding: 30px 20px;
+  color: var(--text-muted);
+}
+
+/* ============ UTILS ============ */
+.row { display: flex; align-items: center; gap: 8px; }
+.spaced { justify-content: space-between; }
+.text-muted { color: var(--text-muted); }
+.fade-in { animation: fadeIn 0.25s ease; }
+.slide-in { animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+/* ============ TOOLTIP / NOTE ============ */
+.note {
+  background: var(--accent-soft);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 12px;
+  color: var(--text);
+  margin-bottom: 14px;
+  border-left: 3px solid var(--accent);
+}
+
+.note strong { font-weight: 600; }
+
+/* Demo bar */
+.demo-bar {
+  background: var(--text);
+  color: white;
+  padding: 8px 16px;
+  text-align: center;
+  font-size: 11px;
+  font-family: 'IBM Plex Mono', monospace;
+  letter-spacing: 0.05em;
+}
+
+.demo-bar strong { color: var(--accent); }
+</style>
+</head>
+<body>
+
+<div class="demo-bar">
+  <strong>PROTÓTIPO BWS</strong> · dados fictícios para validação
+</div>
+
+<div class="app" id="app"></div>
+
+<script>
+// ============== MOCK DATA ==============
+const TURMAS = {
+  "Dermatologia T1 — 2026.1": {
+    "Grupo A": ["Ana Beatriz Costa", "Bruno Medeiros", "Camila Ferreira", "Daniel Oliveira", "Eduarda Santos"],
+    "Grupo B": ["Felipe Almeida", "Gabriela Lima", "Henrique Souza", "Isabela Rocha", "João Pedro Nunes"],
+    "Grupo C": ["Larissa Campos", "Matheus Ribeiro", "Natália Duarte", "Pedro Henrique Silva", "Rafaela Gomes"],
+  },
+  "Dermatologia T2 — 2026.1": {
+    "Grupo A": ["Lucas Martins", "Marina Freitas", "Nicolas Barbosa", "Olívia Carvalho", "Paulo Mendes"],
+    "Grupo B": ["Renata Dias", "Samuel Pereira", "Tatiana Moreira", "Vinícius Araújo", "Yasmin Teixeira"],
+  },
+  "Dermatologia T3 — 2025.2": {
+    "Grupo A": ["Fernanda Reis", "Gustavo Lopes", "Helena Machado", "Igor Vieira", "Juliana Castro"],
+    "Grupo B": ["Kevin Azevedo", "Letícia Ramos", "Marcelo Cunha", "Nicole Farias", "Otávio Borges"],
+  },
+};
+
+const COMPETENCIAS = [
+  { id: "propedeutica", nome: "Propedêutica", icon: "🔍", desc: "Anamnese, exame físico, descrição de lesões" },
+  { id: "terapeutica", nome: "Terapêutica", icon: "💊", desc: "Indicação e manejo de tratamentos" },
+  { id: "procedimentos", nome: "Procedimentos", icon: "✂️", desc: "Técnica em procedimentos dermatológicos" },
+  { id: "escuta", nome: "Escuta e vínculo", icon: "💬", desc: "Comunicação, vínculo e escuta ativa" },
+];
+
+const LABELS = { 1: "Insuf.", 2: "Regular", 3: "Bom", 4: "M. Bom", 5: "Excel." };
+const LABELS_FULL = { 1: "Insuficiente", 2: "Regular", 3: "Bom", 4: "Muito Bom", 5: "Excelente" };
+
+// Histórico simulado da Ana Beatriz Costa (8 ambulatórios)
+const HISTORICO_ANA = [
+  { data: "06/03/2026", preceptor: "Dra. Bruna Carvalho", propedeutica: 2, terapeutica: 2, procedimentos: 1, escuta: 3, feedback: "Anamnese ainda muito superficial. Precisa estruturar a sequência. Demonstra empatia com o paciente." },
+  { data: "13/03/2026", preceptor: "Dr. César Lima", propedeutica: 2, terapeutica: 3, procedimentos: 2, escuta: 3, feedback: null },
+  { data: "20/03/2026", preceptor: "Dra. Alejandra Souza", propedeutica: 3, terapeutica: 3, procedimentos: 2, escuta: 4, feedback: "Boa evolução na descrição de lesões. Já usa terminologia adequada. Vínculo com paciente é um destaque." },
+  { data: "27/03/2026", preceptor: "Dra. Bruna Carvalho", propedeutica: 3, terapeutica: 3, procedimentos: 3, escuta: 4, feedback: null },
+  { data: "10/04/2026", preceptor: "Dr. César Lima", propedeutica: 4, terapeutica: 3, procedimentos: 3, escuta: 4, feedback: "Propedêutica em outro patamar. Continuar trabalhando terapêutica em casos crônicos." },
+  { data: "17/04/2026", preceptor: "Dra. Bruna Carvalho", propedeutica: 4, terapeutica: 4, procedimentos: 3, escuta: 5, feedback: null },
+  { data: "08/05/2026", preceptor: "Dra. Alejandra Souza", propedeutica: 4, terapeutica: 4, procedimentos: 4, escuta: 5, feedback: "Já conduz consulta inteira com autonomia. Procedimentos com técnica consistente. Pronta para casos mais complexos." },
+  { data: "15/05/2026", preceptor: "Dr. César Lima", propedeutica: 5, terapeutica: 4, procedimentos: 4, escuta: 5, feedback: null },
+];
+
+// Média do Grupo A (simulada)
+const MEDIA_GRUPO = { propedeutica: 3.4, terapeutica: 3.1, procedimentos: 3.0, escuta: 3.8 };
+
+// ============== STATE ==============
+const state = {
+  profile: 'preceptor', // 'preceptor' | 'aluno'
+  // Preceptor flow
+  precStep: 0, // 0 = setup, 1 = avaliar, 2 = revisão, 3 = sucesso
+  turma: '',
+  grupo: '',
+  currentStudent: 0,
+  avaliacoes: {}, // { studentName: { absent: false, propedeutica: 3, ..., obs: '' } }
+  // Aluno flow
+  alunoTab: 'todas', // competência ativa no timeline
+};
+
+// ============== HELPERS ==============
+const $ = (id) => document.getElementById(id);
+
+function initials(name) {
+  const parts = name.split(' ');
+  return (parts[0][0] + (parts[1]?.[0] || '')).toUpperCase();
+}
+
+function getStudents() {
+  return TURMAS[state.turma]?.[state.grupo] || [];
+}
+
+function getEval(name) {
+  if (!state.avaliacoes[name]) {
+    state.avaliacoes[name] = { absent: false, propedeutica: null, terapeutica: null, procedimentos: null, escuta: null, obs: '' };
+  }
+  return state.avaliacoes[name];
+}
+
+function isStudentComplete(name) {
+  const e = state.avaliacoes[name];
+  if (!e) return false;
+  if (e.absent) return true;
+  return e.propedeutica && e.terapeutica && e.procedimentos && e.escuta;
+}
+
+function allComplete() {
+  return getStudents().every(isStudentComplete);
+}
+
+function avgFromHistorico() {
+  const out = { propedeutica: 0, terapeutica: 0, procedimentos: 0, escuta: 0 };
+  HISTORICO_ANA.forEach(h => {
+    out.propedeutica += h.propedeutica;
+    out.terapeutica += h.terapeutica;
+    out.procedimentos += h.procedimentos;
+    out.escuta += h.escuta;
+  });
+  const n = HISTORICO_ANA.length;
+  return {
+    propedeutica: out.propedeutica / n,
+    terapeutica: out.terapeutica / n,
+    procedimentos: out.procedimentos / n,
+    escuta: out.escuta / n,
+  };
+}
+
+function currentScore() {
+  const last = HISTORICO_ANA[HISTORICO_ANA.length - 1];
+  return {
+    propedeutica: last.propedeutica,
+    terapeutica: last.terapeutica,
+    procedimentos: last.procedimentos,
+    escuta: last.escuta,
+  };
+}
+
+function firstScore() {
+  const first = HISTORICO_ANA[0];
+  return {
+    propedeutica: first.propedeutica,
+    terapeutica: first.terapeutica,
+    procedimentos: first.procedimentos,
+    escuta: first.escuta,
+  };
+}
+
+// ============== RENDER ==============
+function render() {
+  const app = $('app');
+  app.innerHTML = renderHeader() + '<div class="main">' + renderBody() + '</div>';
+
+  // Attach handlers
+  document.querySelectorAll('[data-action]').forEach(el => {
+    el.addEventListener('click', handleAction);
+  });
+  document.querySelectorAll('[data-rate]').forEach(el => {
+    el.addEventListener('click', handleRate);
+  });
+  document.querySelectorAll('select[data-bind]').forEach(el => {
+    el.addEventListener('change', handleSelectChange);
+  });
+  document.querySelectorAll('textarea[data-bind]').forEach(el => {
+    el.addEventListener('input', handleTextChange);
+  });
+  document.querySelectorAll('[data-timeline-tab]').forEach(el => {
+    el.addEventListener('click', () => {
+      state.alunoTab = el.dataset.timelineTab;
+      render();
+    });
+  });
+}
+
+function renderHeader() {
+  const showSteps = state.profile === 'preceptor' && state.precStep > 0 && state.precStep < 3;
+  return `
+    <div class="app-header">
+      <div class="brand-row">
+        <div class="brand">
+          <span class="brand-mark">BWS</span>
+          <span class="brand-tag">Avaliação Clínica</span>
+        </div>
+        <div class="profile-toggle">
+          <button class="${state.profile === 'preceptor' ? 'active' : ''}" data-action="set-profile" data-profile="preceptor">
+            <span>👨‍⚕️</span> Preceptor
+          </button>
+          <button class="${state.profile === 'aluno' ? 'active' : ''}" data-action="set-profile" data-profile="aluno">
+            <span>🎓</span> Aluno
+          </button>
+        </div>
+      </div>
+      ${showSteps ? `
+        <div class="step-indicator">
+          <div class="step-pip ${state.precStep === 1 ? 'active' : state.precStep > 1 ? 'done' : ''}"></div>
+          <div class="step-pip ${state.precStep === 2 ? 'active' : state.precStep > 2 ? 'done' : ''}"></div>
+        </div>
+      ` : '<div style="height:8px;"></div>'}
+    </div>
+  `;
+}
+
+function renderBody() {
+  if (state.profile === 'preceptor') {
+    if (state.precStep === 0) return renderPrecSetup();
+    if (state.precStep === 1) return renderPrecAvaliar();
+    if (state.precStep === 2) return renderPrecRevisao();
+    if (state.precStep === 3) return renderPrecSucesso();
+  }
+  return renderAluno();
+}
+
+// ============== PRECEPTOR — SETUP ==============
+function renderPrecSetup() {
+  const turmasList = Object.keys(TURMAS);
+  const gruposList = state.turma ? Object.keys(TURMAS[state.turma]) : [];
+  const podeIniciar = state.turma && state.grupo;
+  const hoje = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
+
+  return `
+    <div class="card fade-in">
+      <h2 class="card-title">Novo ambulatório</h2>
+      <p class="card-sub">Selecione a turma e o grupo para iniciar a avaliação.</p>
+
+      <div class="field">
+        <label class="label">Turma</label>
+        <div class="select-wrap">
+          <select data-bind="turma">
+            <option value="">Selecionar turma...</option>
+            ${turmasList.map(t => `<option value="${t}" ${state.turma === t ? 'selected' : ''}>${t}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label">Grupo</label>
+        <div class="select-wrap">
+          <select data-bind="grupo" ${!state.turma ? 'disabled' : ''}>
+            <option value="">${state.turma ? 'Selecionar grupo...' : 'Selecione a turma primeiro'}</option>
+            ${gruposList.map(g => `<option value="${g}" ${state.grupo === g ? 'selected' : ''}>${g} · ${TURMAS[state.turma][g].length} alunos</option>`).join('')}
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label">Data</label>
+        <div class="input" style="background:var(--surface-2); color:var(--text-muted);">${hoje}</div>
+      </div>
+
+      ${podeIniciar ? `
+        <div class="note slide-in">
+          <strong>${getStudents().length} alunos</strong> serão avaliados em <strong>4 competências</strong> cada.
+          Tempo estimado: <strong>~10 min</strong>.
+        </div>
+      ` : ''}
+
+      <button class="btn btn-primary" data-action="start-avaliar" ${!podeIniciar ? 'disabled' : ''}>
+        Iniciar avaliação →
+      </button>
+    </div>
+  `;
+}
+
+// ============== PRECEPTOR — AVALIAR ==============
+function renderPrecAvaliar() {
+  const students = getStudents();
+  const name = students[state.currentStudent];
+  const ev = getEval(name);
+  const total = students.length;
+  const idx = state.currentStudent;
+
+  return `
+    <div class="card fade-in" style="padding-bottom: 100px;">
+      <div class="student-header">
+        <div class="avatar">${initials(name)}</div>
+        <div>
+          <div class="student-name">${name}</div>
+          <div class="student-meta">${state.turma.replace('Dermatologia ', '')} · ${state.grupo}</div>
+        </div>
+        <div class="position-pill">${idx + 1}/${total}</div>
+      </div>
+
+      <div class="absence-toggle ${ev.absent ? 'active' : ''}" data-action="toggle-absent">
+        <div class="absence-label">
+          <span>🚫</span>
+          <span>${ev.absent ? 'Aluno faltou no ambulatório' : 'Marcar como falta'}</span>
+        </div>
+        <div class="toggle-switch"></div>
+      </div>
+
+      <div class="competencias">
+        ${COMPETENCIAS.map(c => `
+          <div class="comp-block ${ev.absent ? 'disabled' : ''}">
+            <div class="comp-header">
+              <div class="comp-name">
+                <span class="comp-name-icon">${c.icon}</span>
+                <span>${c.nome}</span>
+              </div>
+              <span class="comp-info" title="${c.desc}">i</span>
+            </div>
+            <div class="rating-row">
+              ${[1,2,3,4,5].map(n => `
+                <button class="rating-btn ${ev[c.id] === n ? 'selected' : ''}" data-n="${n}" data-rate="${c.id}">
+                  <span class="num">${n}</span>
+                  <span>${LABELS[n]}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+
+      ${!ev.absent ? `
+        <div class="field" style="margin-top: 18px;">
+          <label class="label">Observação (opcional)</label>
+          <textarea class="input" placeholder="Ex: Apresentou bom raciocínio em caso de psoríase. Trabalhar técnica de criocirurgia." data-bind="obs">${ev.obs || ''}</textarea>
+        </div>
+      ` : ''}
+
+      <div class="btn-row">
+        ${idx > 0 ? `
+          <button class="btn btn-secondary" data-action="prev-student">← Anterior</button>
+        ` : ''}
+        <button class="btn btn-primary" data-action="next-student" ${!isStudentComplete(name) ? 'disabled' : ''}>
+          ${idx === total - 1 ? 'Revisar →' : 'Próximo →'}
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ============== PRECEPTOR — REVISÃO ==============
+function renderPrecRevisao() {
+  const students = getStudents();
+
+  return `
+    <div class="card fade-in">
+      <h2 class="card-title">Revisar avaliações</h2>
+      <p class="card-sub">${state.turma.replace('Dermatologia ', '')} · ${state.grupo} · ${new Date().toLocaleDateString('pt-BR')}</p>
+
+      ${students.map((name, i) => {
+        const ev = state.avaliacoes[name];
+        return `
+          <div class="summary-item">
+            <div class="avatar">${initials(name)}</div>
+            <div class="summary-info">
+              <div class="summary-name">${name}</div>
+              <div class="summary-meta">
+                ${ev.absent ? '<span class="summary-absent">Faltou</span>' : `Média: <strong>${((ev.propedeutica + ev.terapeutica + ev.procedimentos + ev.escuta) / 4).toFixed(1)}</strong>`}
+              </div>
+            </div>
+            ${!ev.absent ? `
+              <div class="summary-stars">
+                <span class="summary-star" data-n="${ev.propedeutica}" title="Propedêutica: ${LABELS_FULL[ev.propedeutica]}"></span>
+                <span class="summary-star" data-n="${ev.terapeutica}" title="Terapêutica: ${LABELS_FULL[ev.terapeutica]}"></span>
+                <span class="summary-star" data-n="${ev.procedimentos}" title="Procedimentos: ${LABELS_FULL[ev.procedimentos]}"></span>
+                <span class="summary-star" data-n="${ev.escuta}" title="Escuta: ${LABELS_FULL[ev.escuta]}"></span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('')}
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" data-action="back-to-avaliar">Editar</button>
+        <button class="btn btn-primary" data-action="submit">Enviar avaliações</button>
+      </div>
+    </div>
+  `;
+}
+
+// ============== PRECEPTOR — SUCESSO ==============
+function renderPrecSucesso() {
+  return `
+    <div class="success fade-in">
+      <div class="success-icon">✓</div>
+      <h2>Avaliações enviadas</h2>
+      <p class="success-text">
+        ${getStudents().length} alunos avaliados em ${state.turma.replace('Dermatologia ', '')} · ${state.grupo}.
+        <br>Os dashboards dos alunos foram atualizados.
+      </p>
+      <button class="btn btn-primary" data-action="reset" style="max-width: 280px; margin: 0 auto;">Novo ambulatório</button>
+      <button class="btn btn-ghost" data-action="view-student" style="margin-top: 12px;">Ver visão do aluno (Ana Beatriz) →</button>
+    </div>
+  `;
+}
+
+// ============== ALUNO DASHBOARD ==============
+function renderAluno() {
+  const atual = currentScore();
+  const inicial = firstScore();
+  const media = MEDIA_GRUPO;
+
+  const ambulatoriosFeitos = HISTORICO_ANA.length;
+  const ambulatoriosTotal = 24;
+  const pct = (ambulatoriosFeitos / ambulatoriosTotal * 100).toFixed(0);
+
+  const mediaGeralAtual = (atual.propedeutica + atual.terapeutica + atual.procedimentos + atual.escuta) / 4;
+  const mediaGeralInicial = (inicial.propedeutica + inicial.terapeutica + inicial.procedimentos + inicial.escuta) / 4;
+  const delta = (mediaGeralAtual - mediaGeralInicial).toFixed(1);
+
+  const melhorComp = COMPETENCIAS.reduce((max, c) => atual[c.id] > atual[max.id] ? c : max, COMPETENCIAS[0]);
+  const piorComp = COMPETENCIAS.reduce((min, c) => atual[c.id] < atual[min.id] ? c : min, COMPETENCIAS[0]);
+
+  return `
+    <div class="fade-in">
+      <div class="student-hero">
+        <div class="hero-content">
+          <div class="hero-eyebrow">Dermatologia · T1 — 2026.1 · Grupo A</div>
+          <div class="hero-name">Ana Beatriz Costa</div>
+          <div class="hero-meta">Aluna desde Março/2026</div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width: ${pct}%"></div>
+          </div>
+          <div class="progress-label">
+            <span>${ambulatoriosFeitos} de ${ambulatoriosTotal} ambulatórios</span>
+            <span>${pct}% do curso</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat">
+          <div class="stat-label">Média geral</div>
+          <div class="stat-value">${mediaGeralAtual.toFixed(1)}</div>
+          <div class="stat-trend">↗ +${delta} desde o início</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Destaque</div>
+          <div class="stat-value" style="font-size: 16px; line-height: 1.3; padding-top: 2px;">
+            ${melhorComp.icon} ${melhorComp.nome}
+          </div>
+          <div class="stat-trend">Nota ${atual[melhorComp.id]}</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Mapa de competências</h3>
+        <p class="card-sub">Sua avaliação atual nas 4 dimensões clínicas</p>
+        <div class="radar-wrap">${renderRadar(atual, media)}</div>
+        <div class="compare-legend">
+          <div class="compare-legend-item">
+            <span class="compare-legend-dot"></span>
+            <span>Você</span>
+          </div>
+          <div class="compare-legend-item">
+            <span class="compare-legend-dash"></span>
+            <span>Média do grupo</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Evolução temporal</h3>
+        <p class="card-sub">Histórico de notas ao longo dos ambulatórios</p>
+
+        <div class="timeline-tabs">
+          <button class="timeline-tab ${state.alunoTab === 'todas' ? 'active' : ''}" data-timeline-tab="todas">Todas</button>
+          ${COMPETENCIAS.map(c => `
+            <button class="timeline-tab ${state.alunoTab === c.id ? 'active' : ''}" data-timeline-tab="${c.id}">
+              ${c.icon} ${c.nome}
+            </button>
+          `).join('')}
+        </div>
+
+        ${renderTimeline()}
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Comparação com o grupo</h3>
+        <p class="card-sub">Sua nota atual vs. média anônima dos colegas</p>
+
+        <div class="compare-block">
+          ${COMPETENCIAS.map(c => `
+            <div class="compare-row">
+              <div class="compare-label">${c.icon} ${c.nome.split(' ')[0]}</div>
+              <div class="compare-bars">
+                <div class="compare-bar-bg">
+                  <div class="compare-bar-self" style="width: ${(atual[c.id] / 5) * 100}%">
+                    ${atual[c.id]}
+                  </div>
+                  <div class="compare-bar-avg" style="left: ${(media[c.id] / 5) * 100}%" data-label="${media[c.id].toFixed(1)}"></div>
+                </div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="card-title">Feedback dos preceptores</h3>
+        <p class="card-sub">Observações escritas ao longo do curso</p>
+
+        ${HISTORICO_ANA.filter(h => h.feedback).reverse().map(h => `
+          <div class="feedback-item">
+            <div class="feedback-meta">
+              <span class="feedback-author">${h.preceptor}</span>
+              <span class="feedback-date">${h.data}</span>
+            </div>
+            <p class="feedback-text">"${h.feedback}"</p>
+          </div>
+        `).join('')}
+      </div>
+
+      <div class="note" style="margin-top: 8px;">
+        <strong>A desenvolver:</strong> ${piorComp.icon} ${piorComp.nome} (nota ${atual[piorComp.id]}) — abaixo da sua média geral. Converse com seu preceptor sobre estratégias específicas.
+      </div>
+    </div>
+  `;
+}
+
+// ============== RADAR CHART (SVG) ==============
+function renderRadar(scores, mediaGrupo) {
+  const size = 260;
+  const cx = size / 2;
+  const cy = size / 2;
+  const radius = 90;
+  const labels = COMPETENCIAS;
+  const n = labels.length;
+
+  // Points para 4 vértices: top, right, bottom, left
+  const angles = labels.map((_, i) => (Math.PI * 2 / n) * i - Math.PI / 2);
+
+  const pointOnRadar = (value, idx) => {
+    const r = (value / 5) * radius;
+    return {
+      x: cx + r * Math.cos(angles[idx]),
+      y: cy + r * Math.sin(angles[idx]),
+    };
+  };
+
+  const selfPoints = labels.map((c, i) => pointOnRadar(scores[c.id], i));
+  const avgPoints = labels.map((c, i) => pointOnRadar(mediaGrupo[c.id], i));
+
+  const selfPath = selfPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+  const avgPath = avgPoints.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') + ' Z';
+
+  // Concentric grid (5 niveis)
+  const grid = [1, 2, 3, 4, 5].map(level => {
+    const r = (level / 5) * radius;
+    const pts = angles.map(a => `${cx + r * Math.cos(a)},${cy + r * Math.sin(a)}`);
+    return `<polygon points="${pts.join(' ')}" fill="none" stroke="var(--border)" stroke-width="1" />`;
+  }).join('');
+
+  // Eixos
+  const axes = angles.map(a => {
+    const x = cx + radius * Math.cos(a);
+    const y = cy + radius * Math.sin(a);
+    return `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--border)" stroke-width="1" />`;
+  }).join('');
+
+  // Labels
+  const lbls = labels.map((c, i) => {
+    const labelR = radius + 22;
+    const x = cx + labelR * Math.cos(angles[i]);
+    const y = cy + labelR * Math.sin(angles[i]);
+    return `
+      <text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="middle"
+        style="font-family: 'IBM Plex Sans'; font-size: 11px; font-weight: 600; fill: var(--text);">
+        ${c.icon} ${c.nome.split(' ')[0]}
+      </text>
+    `;
+  }).join('');
+
+  // Pontos dos valores
+  const selfDots = selfPoints.map(p => `<circle cx="${p.x}" cy="${p.y}" r="4" fill="var(--primary)" stroke="white" stroke-width="2" />`).join('');
+
+  return `
+    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+      ${grid}
+      ${axes}
+      <path d="${avgPath}" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3" opacity="0.85" />
+      <path d="${selfPath}" fill="var(--primary)" fill-opacity="0.15" stroke="var(--primary)" stroke-width="2.5" />
+      ${selfDots}
+      ${lbls}
+    </svg>
+  `;
+}
+
+// ============== TIMELINE CHART (SVG) ==============
+function renderTimeline() {
+  const w = 380;
+  const h = 180;
+  const padL = 26;
+  const padR = 10;
+  const padT = 14;
+  const padB = 32;
+  const chartW = w - padL - padR;
+  const chartH = h - padT - padB;
+  const n = HISTORICO_ANA.length;
+
+  const stepX = chartW / (n - 1);
+
+  const yFromVal = v => padT + chartH - (v / 5) * chartH;
+  const xFromIdx = i => padL + i * stepX;
+
+  // Grid horizontal (1 a 5)
+  const yGrid = [1, 2, 3, 4, 5].map(v => {
+    const y = yFromVal(v);
+    return `
+      <line x1="${padL}" y1="${y}" x2="${w - padR}" y2="${y}" stroke="var(--border)" stroke-width="1" />
+      <text x="${padL - 6}" y="${y + 3}" text-anchor="end" style="font-family: 'IBM Plex Mono'; font-size: 9px; fill: var(--text-faint);">${v}</text>
+    `;
+  }).join('');
+
+  // X labels (datas)
+  const xLabels = HISTORICO_ANA.map((h, i) => {
+    if (i % 2 !== 0 && i !== n - 1) return '';
+    const x = xFromIdx(i);
+    const day = h.data.split('/').slice(0, 2).join('/');
+    return `<text x="${x}" y="${chartH + padT + 18}" text-anchor="middle" style="font-family: 'IBM Plex Mono'; font-size: 9px; fill: var(--text-faint);">${day}</text>`;
+  }).join('');
+
+  // Lines por competência
+  const compColors = {
+    propedeutica: '#6B2B3A',
+    terapeutica: '#C9A77C',
+    procedimentos: '#4A8B4A',
+    escuta: '#2D5F8B',
+  };
+
+  const compsToShow = state.alunoTab === 'todas' ? COMPETENCIAS.map(c => c.id) : [state.alunoTab];
+
+  const lines = compsToShow.map(compId => {
+    const points = HISTORICO_ANA.map((h, i) => ({ x: xFromIdx(i), y: yFromVal(h[compId]) }));
+    const path = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
+    const dots = points.map(p => `<circle cx="${p.x}" cy="${p.y}" r="3" fill="${compColors[compId]}" />`).join('');
+    return `
+      <path d="${path}" fill="none" stroke="${compColors[compId]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" />
+      ${dots}
+    `;
+  }).join('');
+
+  const legend = state.alunoTab === 'todas' ? `
+    <div class="radar-legend">
+      ${COMPETENCIAS.map(c => `
+        <div class="legend-item">
+          <span class="legend-dot" style="background: ${compColors[c.id]}"></span>
+          <span>${c.icon} ${c.nome}</span>
+        </div>
+      `).join('')}
+    </div>
+  ` : '';
+
+  return `
+    <svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" style="display: block;">
+      ${yGrid}
+      ${lines}
+      ${xLabels}
+    </svg>
+    ${legend}
+  `;
+}
+
+// ============== HANDLERS ==============
+function handleAction(e) {
+  const action = e.currentTarget.dataset.action;
+
+  if (action === 'set-profile') {
+    state.profile = e.currentTarget.dataset.profile;
+    render();
+  } else if (action === 'start-avaliar') {
+    state.precStep = 1;
+    state.currentStudent = 0;
+    render();
+  } else if (action === 'toggle-absent') {
+    const name = getStudents()[state.currentStudent];
+    const ev = getEval(name);
+    ev.absent = !ev.absent;
+    if (ev.absent) {
+      ev.propedeutica = null;
+      ev.terapeutica = null;
+      ev.procedimentos = null;
+      ev.escuta = null;
+    }
+    render();
+  } else if (action === 'next-student') {
+    const total = getStudents().length;
+    if (state.currentStudent === total - 1) {
+      state.precStep = 2;
+    } else {
+      state.currentStudent++;
+    }
+    render();
+  } else if (action === 'prev-student') {
+    if (state.currentStudent > 0) state.currentStudent--;
+    render();
+  } else if (action === 'back-to-avaliar') {
+    state.precStep = 1;
+    state.currentStudent = 0;
+    render();
+  } else if (action === 'submit') {
+    state.precStep = 3;
+    render();
+  } else if (action === 'reset') {
+    state.precStep = 0;
+    state.turma = '';
+    state.grupo = '';
+    state.currentStudent = 0;
+    state.avaliacoes = {};
+    render();
+  } else if (action === 'view-student') {
+    state.profile = 'aluno';
+    render();
+  }
+}
+
+function handleRate(e) {
+  const compId = e.currentTarget.dataset.rate;
+  const n = parseInt(e.currentTarget.dataset.n);
+  const name = getStudents()[state.currentStudent];
+  const ev = getEval(name);
+  ev[compId] = n;
+  render();
+}
+
+function handleSelectChange(e) {
+  const bind = e.currentTarget.dataset.bind;
+  if (bind === 'turma') {
+    state.turma = e.currentTarget.value;
+    state.grupo = '';
+  } else if (bind === 'grupo') {
+    state.grupo = e.currentTarget.value;
+  }
+  render();
+}
+
+function handleTextChange(e) {
+  const bind = e.currentTarget.dataset.bind;
+  if (bind === 'obs') {
+    const name = getStudents()[state.currentStudent];
+    const ev = getEval(name);
+    ev.obs = e.currentTarget.value;
+  }
+}
+
+// Initial render
+render();
+</script>
+
+</body>
+</html>
